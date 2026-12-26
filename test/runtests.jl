@@ -27,14 +27,13 @@ run_tests(;
         include(joinpath(@__DIR__, "qa", "qa.jl"))
     end,
     groups = Dict(
-        # `env` is left off the group entry so this group also runs under "All",
-        # matching the original `GROUP == "All" || GROUP == "NoPre" && ...` branch.
-        # The original prerelease guard applied only to the bare-NoPre path, so it
-        # is preserved verbatim inside the thunk: under "All" the block always runs,
-        # under "NoPre" only when the running Julia is not a prerelease. The nopre
-        # sub-env is activated by the thunk itself (only when the block actually runs).
+        # `env` is left off the group entry so this group also runs under "All".
+        # Gate the JET-based NoPre block on `isempty(VERSION.prerelease)` for both
+        # "All" and "NoPre" so Julia prereleases do not hit JETEmpty.jl errors.
+        # The nopre sub-env is activated by the thunk itself (only when the block
+        # actually runs).
         "NoPre" => () -> begin
-            if GROUP == "All" || GROUP == "NoPre" && isempty(VERSION.prerelease)
+            if (GROUP == "All" || GROUP == "NoPre") && isempty(VERSION.prerelease)
                 activate_group_env(joinpath(@__DIR__, "nopre"))
                 @testset "Code linting (JET.jl)" begin
                     include(joinpath(@__DIR__, "nopre", "jet_tests.jl"))
