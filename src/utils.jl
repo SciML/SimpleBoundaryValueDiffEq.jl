@@ -1,27 +1,9 @@
-recursive_length(x::Vector{<:AbstractArray}) = sum(length, x)
-function recursive_flatten(x::Vector{<:AbstractArray})
-    y = zero(first(x), recursive_length(x))
-    recursive_flatten!(y, x)
-    return y
-end
-
 @views function recursive_flatten!(y::AbstractVector, x::Vector{<:AbstractArray})
     i = 0
     for xᵢ in x
         copyto!(y[(i + 1):(i + length(xᵢ))], xᵢ)
         i += length(xᵢ)
     end
-    return y
-end
-@views function recursive_flatten_twopoint!(y::AbstractVector, x::Vector{<:AbstractArray}, sizes)
-    x_, xiter = Iterators.peel(x)
-    copyto!(y[1:prod(sizes[1])], x_[1:prod(sizes[1])])
-    i = prod(sizes[1])
-    for xᵢ in xiter
-        copyto!(y[(i + 1):(i + length(xᵢ))], xᵢ)
-        i += length(xᵢ)
-    end
-    copyto!(y[(i + 1):(i + prod(sizes[2]))], x_[(end - prod(sizes[2]) + 1):end])
     return y
 end
 
