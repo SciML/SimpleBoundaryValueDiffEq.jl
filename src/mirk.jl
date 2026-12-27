@@ -191,7 +191,7 @@ function DiffEqBase.solve(prob::BVProblem, alg::AbstractSimpleMIRK; dt = 0.0, kw
     pt = prob.problem_type
 
     stage = alg_stage(alg)
-    M, u0, guess = __extract_details(prob, N)
+    u0, guess = __extract_details(prob, N)
     resid = [similar(u0) for _ in 1:(N + 1)]
     y = [similar(u0) for _ in 1:(N + 1)]
     discrete_stages = [similar(u0) for _ in 1:stage]
@@ -239,11 +239,10 @@ end
         guess = prob.u0
     else
         u0 = prob.u0
-        guess = [u0 for i in 1:(N + 1)]
+        guess = [u0 for _ in 1:(N + 1)]
     end
-    M = length(u0)
 
-    return M, u0, guess
+    return u0, guess
 end
 
 function Φ!(residual, y, mesh, discrete_stages, c, v, b, x, prob, dt)
